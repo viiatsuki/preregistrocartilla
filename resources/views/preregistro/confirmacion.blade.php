@@ -83,7 +83,7 @@
                                     </p>
                                 </div>
                             </div>
-                            
+
                             @if($cita->instrucciones)
                             <div class="alert alert-info mb-0">
                                 <h6 class="mb-2"><i class="fas fa-info-circle me-2"></i>Instrucciones:</h6>
@@ -159,7 +159,7 @@
 
             <!-- Botones de Acción -->
             <div class="text-center mb-4">
-                <a href="{{ route('dashboard') }}" class="btn btn-primary btn-lg me-2">
+                <a href="{{ route('cliente.dashboard') }}" class="btn btn-primary btn-lg me-2">
                     <i class="fas fa-home me-2"></i>
                     Ir al Panel de Control
                 </a>
@@ -176,24 +176,24 @@
     .countdown-item {
         transition: transform 0.3s ease;
     }
-    
+
     .countdown-item:hover {
         transform: scale(1.05);
     }
-    
+
     .countdown-number {
         font-size: 2.5rem;
         font-weight: bold;
         line-height: 1.2;
     }
-    
+
     .countdown-label {
         font-size: 0.9rem;
         text-transform: uppercase;
         letter-spacing: 1px;
         margin-top: 0.5rem;
     }
-    
+
     @media (max-width: 768px) {
         .countdown-number {
             font-size: 2rem;
@@ -203,26 +203,26 @@
 
 <script>
     // Configurar la fecha de la cita
-    const citaFechaString = '{{ $cita->fecha_cita->format('Y-m-d') }}T{{ \Carbon\Carbon::parse($cita->hora_cita)->format('H:i:s') }}';
+    const citaFechaString = '{{ $cita->fecha_cita->format("Y-m-d") }}T{{ \Carbon\Carbon::parse($cita->hora_cita)->format("H:i:s") }}';
     const citaFecha = new Date(citaFechaString).getTime();
-    
+
     // Actualizar el contador cada segundo
     const countdownInterval = setInterval(function() {
         const now = new Date().getTime();
         const distance = citaFecha - now;
-        
+
         // Calcular días, horas, minutos y segundos
         const days = Math.floor(distance / (1000 * 60 * 60 * 24));
         const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
         const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
         const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-        
+
         // Mostrar los valores
         document.getElementById('days').textContent = String(days).padStart(2, '0');
         document.getElementById('hours').textContent = String(hours).padStart(2, '0');
         document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
         document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
-        
+
         // Si la cuenta regresiva termina
         if (distance < 0) {
             clearInterval(countdownInterval);
@@ -230,7 +230,7 @@
             document.getElementById('hours').textContent = '00';
             document.getElementById('minutes').textContent = '00';
             document.getElementById('seconds').textContent = '00';
-            
+
             // Mostrar mensaje
             const countdownDiv = document.getElementById('countdown');
             countdownDiv.innerHTML = '<div class="col-12"><div class="alert alert-success"><h4><i class="fas fa-check-circle me-2"></i>¡Es el día de tu cita! ¡Buena suerte!</h4></div></div>';

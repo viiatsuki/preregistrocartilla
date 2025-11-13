@@ -258,7 +258,7 @@
                 <ul class="nav-links">
             @if (Route::has('login'))
                     @auth
-                            <li><a href="{{ url('/dashboard') }}">Panel de Control</a></li>
+                            <li><a href="{{ route('cliente.dashboard') }}">Panel de Control</a></li>
                     @else
                             <li><a href="{{ route('login') }}">Iniciar Sesión</a></li>
                         @if (Route::has('register'))

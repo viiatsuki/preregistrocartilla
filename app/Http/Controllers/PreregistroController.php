@@ -32,7 +32,7 @@ class PreregistroController extends Controller
             ->with('documentos')
             ->orderBy('created_at', 'desc')
             ->get();
-        
+
         return view('preregistro.index', compact('preregistros'));
     }
 
@@ -43,12 +43,12 @@ class PreregistroController extends Controller
     {
         // Verificar si ya tiene un pre-registro
         $existePreregistro = Preregistro::where('user_id', Auth::id())->exists();
-        
+
         if ($existePreregistro) {
             return redirect()->route('preregistro.index')
                 ->with('warning', 'Ya tienes un pre-registro activo.');
         }
-        
+
         return view('preregistro.create');
     }
 
@@ -103,7 +103,7 @@ class PreregistroController extends Controller
         ]);
 
         DB::beginTransaction();
-        
+
         try {
             // Crear el pre-registro
             $preregistro = Preregistro::create([
@@ -147,7 +147,7 @@ class PreregistroController extends Controller
 
             // Crear cita automáticamente (15 días hábiles después)
             $fechaCita = $this->calcularFechaCita(Carbon::now(), 15);
-            
+
             Cita::create([
                 'preregistro_id' => $preregistro->id,
                 'fecha_cita' => $fechaCita,
@@ -164,19 +164,19 @@ class PreregistroController extends Controller
 
             // Redirigir a la página de confirmación con el preregistro y la cita
             return redirect()->route('preregistro.confirmacion', $preregistro->id);
-                
+
         } catch (\Illuminate\Validation\ValidationException $e) {
             DB::rollBack();
             throw $e; // Re-lanzar para que Laravel maneje la validación
         } catch (\Exception $e) {
             DB::rollBack();
-            
+
             // Log del error para debugging
-            \Log::error('Error al crear pre-registro: ' . $e->getMessage(), [
+            \Illuminate\Support\Facades\Log::error('Error al crear pre-registro: ' . $e->getMessage(), [
                 'user_id' => Auth::id(),
                 'trace' => $e->getTraceAsString()
             ]);
-            
+
             return back()
                 ->withInput()
                 ->with('error', 'Hubo un error al procesar tu pre-registro. Por favor, intenta nuevamente. Error: ' . $e->getMessage());
@@ -192,15 +192,15 @@ class PreregistroController extends Controller
         if ($preregistro->user_id !== Auth::id()) {
             abort(403, 'No tienes permiso para ver este pre-registro.');
         }
-        
+
         // Cargar la cita activa (la más reciente)
         $cita = $preregistro->citas()->latest()->first();
-        
+
         if (!$cita) {
-            return redirect()->route('dashboard')
+            return redirect()->route('cliente.dashboard')
                 ->with('warning', 'No se encontró la cita programada.');
         }
-        
+
         return view('preregistro.confirmacion', compact('preregistro', 'cita'));
     }
 
@@ -213,9 +213,9 @@ class PreregistroController extends Controller
         if ($preregistro->user_id !== Auth::id()) {
             abort(403, 'No tienes permiso para ver este pre-registro.');
         }
-        
+
         $preregistro->load('documentos');
-        
+
         return view('preregistro.show', compact('preregistro'));
     }
 
@@ -228,13 +228,13 @@ class PreregistroController extends Controller
         if ($preregistro->user_id !== Auth::id()) {
             abort(403, 'No tienes permiso para editar este pre-registro.');
         }
-        
+
         // Solo permitir edición si está en estado pendiente
         if ($preregistro->estatus !== 'pendiente') {
             return redirect()->route('preregistro.show', $preregistro)
                 ->with('warning', 'No puedes editar un pre-registro que ya está en revisión o aprobado.');
         }
-        
+
         return view('preregistro.edit', compact('preregistro'));
     }
 
@@ -247,16 +247,16 @@ class PreregistroController extends Controller
         if ($preregistro->user_id !== Auth::id()) {
             abort(403, 'No tienes permiso para actualizar este pre-registro.');
         }
-        
+
         // Solo permitir edición si está en estado pendiente
         if ($preregistro->estatus !== 'pendiente') {
             return redirect()->route('preregistro.show', $preregistro)
                 ->with('warning', 'No puedes editar un pre-registro que ya está en revisión o aprobado.');
         }
-        
+
         // Validación similar al store...
         // (Implementar según necesidades)
-        
+
         return redirect()->route('preregistro.show', $preregistro)
             ->with('success', 'Pre-registro actualizado exitosamente.');
     }
@@ -270,32 +270,32 @@ class PreregistroController extends Controller
         if ($preregistro->user_id !== Auth::id()) {
             abort(403, 'No tienes permiso para eliminar este pre-registro.');
         }
-        
+
         // Solo permitir eliminación si está en estado pendiente
         if ($preregistro->estatus !== 'pendiente') {
             return back()
                 ->with('warning', 'No puedes eliminar un pre-registro que ya está en revisión o aprobado.');
         }
-        
+
         DB::beginTransaction();
-        
+
         try {
             // Eliminar documentos del storage
             foreach ($preregistro->documentos as $documento) {
                 Storage::disk('public')->delete($documento->ruta_archivo);
             }
-            
+
             // Eliminar el pre-registro (los documentos se eliminan en cascada)
             $preregistro->delete();
-            
+
             DB::commit();
-            
+
             return redirect()->route('home')
                 ->with('success', 'Pre-registro eliminado exitosamente.');
-                
+
         } catch (\Exception $e) {
             DB::rollBack();
-            
+
             return back()
                 ->with('error', 'Hubo un error al eliminar el pre-registro.');
         }
@@ -311,7 +311,7 @@ class PreregistroController extends Controller
 
         while ($diasAgregados < $diasHabiles) {
             $fecha->addDay();
-            
+
             // Si no es sábado ni domingo
             if ($fecha->dayOfWeek != Carbon::SATURDAY && $fecha->dayOfWeek != Carbon::SUNDAY) {
                 $diasAgregados++;

@@ -46,42 +46,7 @@
             margin-top: 0.5rem;
         }
 
-        .tabs {
-            display: flex;
-            margin-bottom: 2rem;
-            border-bottom: 2px solid #e1e5e9;
-        }
-
-        .tab {
-            flex: 1;
-            padding: 1rem;
-            text-align: center;
-            cursor: pointer;
-            background: none;
-            border: none;
-            font-size: 1rem;
-            font-weight: 500;
-            color: #666;
-            transition: all 0.3s ease;
-            border-bottom: 3px solid transparent;
-        }
-
-        .tab.active {
-            color: #003DA5;
-            border-bottom-color: #003DA5;
-        }
-
-        .tab:hover {
-            color: #003DA5;
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
+        
 
         .form-group {
             margin-bottom: 1.5rem;
@@ -186,19 +151,11 @@
             <p>Iniciar Sesión</p>
         </div>
 
-        <div class="tabs">
-            <button type="button" class="tab active" onclick="switchTab('cliente')">
-                <i class="fas fa-user"></i> Cliente
-            </button>
-            <button type="button" class="tab" onclick="switchTab('admin')">
-                <i class="fas fa-shield-alt"></i> Administrador
-            </button>
-        </div>
+        
 
-        <!-- Formulario Cliente -->
-        <form method="POST" action="{{ route('login') }}" id="form-cliente" class="tab-content active">
+        <!-- Formulario de Usuario -->
+        <form method="POST" action="{{ route('login') }}" id="form-cliente">
             @csrf
-            <input type="hidden" name="tipo_usuario" value="cliente">
 
             <div class="info-box">
                 <p><i class="fas fa-info-circle"></i> Ingresa tu CURP y número de teléfono registrado</p>
@@ -230,41 +187,6 @@
             </button>
         </form>
 
-        <!-- Formulario Administrador -->
-        <form method="POST" action="{{ route('login') }}" id="form-admin" class="tab-content">
-            @csrf
-            <input type="hidden" name="tipo_usuario" value="admin">
-
-            <div class="info-box">
-                <p><i class="fas fa-shield-alt"></i> Acceso restringido para personal autorizado</p>
-            </div>
-
-            <div class="form-group">
-                <label for="numero_empleado">Número de Empleado</label>
-                <input id="numero_empleado" type="text" class="@error('numero_empleado') error @enderror" name="numero_empleado" value="{{ old('numero_empleado') }}" required autocomplete="username" placeholder="Ingresa tu número de empleado">
-                @error('numero_empleado')
-                    <div class="error-message">{{ $message }}</div>
-                @enderror
-            </div>
-
-            <div class="form-group">
-                <label for="password-admin">Contraseña</label>
-                <input id="password-admin" type="password" class="@error('password') error @enderror" name="password" required autocomplete="current-password" placeholder="Ingresa tu contraseña">
-                @error('password')
-                    <div class="error-message">{{ $message }}</div>
-                @enderror
-            </div>
-
-            <div class="remember-me">
-                <input type="checkbox" name="remember" id="remember-admin" {{ old('remember') ? 'checked' : '' }}>
-                <label for="remember-admin">Recordarme</label>
-            </div>
-
-            <button type="submit" class="btn-login">
-                Iniciar Sesión
-            </button>
-        </form>
-
         @if (Route::has('register'))
             <div class="register-link">
                 <p>¿No tienes cuenta? <a href="{{ route('register') }}">Regístrate aquí</a></p>
@@ -275,25 +197,7 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <script>
-        function switchTab(tipo) {
-            // Ocultar todos los tabs y contenidos
-            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-
-            // Mostrar el tab seleccionado
-            if (tipo === 'cliente') {
-                document.querySelectorAll('.tab')[0].classList.add('active');
-                document.getElementById('form-cliente').classList.add('active');
-                document.getElementById('curp').focus();
-            } else {
-                document.querySelectorAll('.tab')[1].classList.add('active');
-                document.getElementById('form-admin').classList.add('active');
-                document.getElementById('numero_empleado').focus();
-            }
-        }
-
-        // Auto-uppercase para CURP
+        <script>
         document.addEventListener('DOMContentLoaded', function() {
             const curpInput = document.getElementById('curp');
             if (curpInput) {
@@ -302,6 +206,6 @@
                 });
             }
         });
-    </script>
+        </script>
 </body>
 </html>

@@ -10,7 +10,7 @@ use App\Models\User;
 
 class LoginController extends Controller
 {
-    use AuthenticatesUsers;
+    // AuthenticatesUsers trait removed – all auth logic is handled manually below
 
     /**
      * Where to redirect users after login.
@@ -49,15 +49,7 @@ class LoginController extends Controller
      */
     public function login(Request $request)
     {
-        $request->validate([
-            'tipo_usuario' => 'required|in:cliente,admin',
-        ]);
-
-        if ($request->tipo_usuario === 'admin') {
-            return $this->loginAdmin($request);
-        } else {
-            return $this->loginCliente($request);
-        }
+        return $this->loginCliente($request);
     }
 
     /**
@@ -87,31 +79,7 @@ class LoginController extends Controller
             ]);
     }
 
-    /**
-     * Login para administradores: Número de empleado + Contraseña
-     */
-    protected function loginAdmin(Request $request)
-    {
-        $request->validate([
-            'numero_empleado' => 'required|string',
-            'password' => 'required|string',
-        ]);
 
-        $user = User::where('numero_empleado', $request->numero_empleado)
-            ->where('is_admin', true)
-            ->first();
-
-        if ($user && \Hash::check($request->password, $user->password)) {
-            Auth::login($user, $request->filled('remember'));
-            return $this->authenticated($request, $user);
-        }
-
-        return back()
-            ->withInput($request->only('numero_empleado'))
-            ->withErrors([
-                'numero_empleado' => 'Las credenciales proporcionadas no coinciden con nuestros registros.',
-            ]);
-    }
 
     /**
      * The user has been authenticated.
@@ -122,9 +90,17 @@ class LoginController extends Controller
      */
     protected function authenticated(Request $request, $user)
     {
-        if ($user->is_admin) {
-            return redirect()->route('admin.dashboard');
-        }
         return redirect()->route('cliente.dashboard');
+    }
+
+    /**
+     * Cierra la sesión del usuario actual.
+     */
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect()->route('login');
     }
 }

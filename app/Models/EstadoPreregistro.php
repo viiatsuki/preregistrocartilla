@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EstadoPreregistro extends Model
 {
+    protected $table = 'estados_preregistro';
+
     /**
      * Permitir asignación masiva para los campos utilizados.
      *
